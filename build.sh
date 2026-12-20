@@ -41,8 +41,14 @@ fi
 cp "$SEED" .config
 make defconfig
 
-grep -q '^CONFIG_TARGET_DEVICE_ramips_mt7621_DEVICE_d-team_pbr-m1=y' .config || {
-  echo "ERROR: PBR-M1 设备未选中"; exit 1; }
+# 兼容新旧两种符号格式：24.10 实际生效的是旧格式 CONFIG_TARGET_<subtarget>_DEVICE_<dev>
+if grep -q '^CONFIG_TARGET_DEVICE_ramips_mt7621_DEVICE_d-team_pbr-m1=y' .config; then
+  echo "设备符号(新格式)已选中"
+elif grep -q '^CONFIG_TARGET_ramips_mt7621_DEVICE_d-team_pbr-m1=y' .config; then
+  echo "设备符号(旧格式)已选中"
+else
+  echo "ERROR: PBR-M1 设备未选中"; exit 1
+fi
 grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config || {
   echo "ERROR: OpenClash 未选中，请检查依赖"; exit 1; }
 
