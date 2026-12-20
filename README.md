@@ -4,13 +4,17 @@
 
 本机是 Windows，安全策略禁用了 WSL，也没有 Docker / 编译器，因此无法在这台机器上真正跑 make。iStoreOS 官方自己就是用 GitHub Actions 编译的，所以把编译流程搬到云端 Ubuntu 即可，不需要你准备 Linux 机器。
 
-本目录包含三个文件：
+本目录内容：
 
-| 文件 | 作用 |
+| 文件/目录 | 作用 |
 | --- | --- |
 | `.github/workflows/build-pbr-m1.yml` | GitHub Actions 云端编译流程 |
 | `pbr-m1.config` | 编译配置种子：PBR-M1 单板 + iStore 界面 + OpenClash |
 | `build.sh` | 如果你有本地 Ubuntu，直接跑这个脚本 |
+| `firmware/` | 已编译成功的固件产物（从 GitHub Artifacts 下载解压） |
+| `reference/` | 调研时下载的官方 x86 config.seed，仅供参考，非交付物 |
+
+> 仓库地址：`https://github.com/qq643458429/istore`。推送 `pbr-m1.config` 或 workflow 文件会自动触发重新编译。
 
 ## 已核实的关键信息
 
