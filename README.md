@@ -28,9 +28,11 @@
 4. 进入仓库的 `Actions` 标签页，左侧选中工作流「编译 iStoreOS - PBR-M1 (OpenClash)」，点右侧 `Run workflow` → 分支选 `main`/`master` → 再点绿色 `Run workflow`。
 5. 等待约 1～2 小时（GitHub 免费 runner 为 4 核；第一次要下载交叉编译工具链）。可在运行中看实时日志。
 6. 运行结束后，在该次运行的页面底部 `Artifacts` 里下载 `istoreos-pbr-m1-openclash` 压缩包，解压得到：
-   - `openwrt-ramips-mt7621-d-team_pbr-m1-squashfs-sysupgrade.bin`（已有系统时升级用）
-   - `openwrt-ramips-mt7621-d-team_pbr-m1-squashfs-factory.bin`（从 PandoraBox 原厂刷入用）
+   - `istoreos-ramips-mt7621-d-team_pbr-m1-squashfs-sysupgrade.bin`（约 20MB，正式刷机包）
+   - `istoreos-ramips-mt7621-d-team_pbr-m1-initramfs-kernel.bin`（约 19MB，内存启动/救砖用）
    - `profiles.json` / `config.buildinfo`（校验用）
+
+> **注意：该设备定义没有生成 `factory.bin`**（mt7621.mk 中未定义 factory 布局），所以不存在"直接从原厂刷 factory"的镜像。原厂/PandoraBox 刷机请按下面「刷机注意事项」的 initramfs 中转流程操作。
 
 > 如果运行失败，打开失败步骤的日志；本工作流也会自动上传 `build-logs` 产物。最常见原因是镜像超过 32MB 布局，按下面「裁剪」处理。
 
@@ -47,7 +49,9 @@ INSTALL_DEPS=1 ./build.sh
 ## 刷机注意事项
 
 - **先确认 flash 真的是 32MB**（`cat /proc/mtd` 或在 U-Boot 里看 `Flash: W25Q256`）。16MB 板子不能用这个镜像。
-- 从 PandoraBox 原厂固件刷入用 `factory.bin`；已是 iStoreOS/OpenWrt 用 `sysupgrade.bin`，建议 `sysupgrade -n`（不保留配置）。
+- **已是 iStoreOS/OpenWrt**：直接刷 `squashfs-sysupgrade.bin`，建议 `sysupgrade -n`（不保留配置）。
+- **从 PandoraBox 原厂刷入**：本固件无 `factory.bin`。推荐流程：先通过 U-Boot 的 TFTP/`loadb` 把 `initramfs-kernel.bin` 载入内存启动（不写 Flash），进入临时系统后再 `sysupgrade -n squashfs-sysupgrade.bin` 固化。若你的 U-Boot 支持 Web 恢复，也可用 initramfs 镜像先引导。
+- 刷机前务必确认 Flash 是 32MB，并备份原厂固件（ART/EEPROM 分区）。
 - 源码里标注了 `DEVICE_COMPAT_VERSION := 1.1`：**swconfig 时代的旧配置无法自动迁移到 DSA**，升级后需要重新配置网络，别指望旧设置原样保留。
 - 首次进后台默认地址 `192.168.1.1`，账号 `root`；24.10 分支首次登录会要求设置密码。
 - OpenClash 需要「服务 → OpenClash → 插件设置 → 版本更新」下载内核；插件不含任何订阅，请自行准备。
