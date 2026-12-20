@@ -63,8 +63,18 @@ jobs:
         run: |
           cp ../pbr-m1.config .config
           make defconfig
-          grep -q '^CONFIG_TARGET_DEVICE_ramips_mt7621_DEVICE_d-team_pbr-m1=y' .config \
-            || { echo "ERROR: PBR-M1 设备未选中"; exit 1; }
+          echo "===== 诊断：所有 PBR-M1 相关符号 ====="
+          grep -i 'pbr' .config || true
+          echo "===== 诊断：已选中的目标设备 ====="
+          grep -E '^CONFIG_TARGET_.*DEVICE_.*=y' .config | head -20 || true
+          # 兼容新旧两种符号格式：只要有一个被 defconfig 选中即可
+          if grep -q '^CONFIG_TARGET_DEVICE_ramips_mt7621_DEVICE_d-team_pbr-m1=y' .config; then
+            echo "设备符号(新格式)已选中"
+          elif grep -q '^CONFIG_TARGET_ramips_mt7621_DEVICE_d-team_pbr-m1=y' .config; then
+            echo "设备符号(旧格式)已选中"
+          else
+            echo "ERROR: PBR-M1 设备未选中"; exit 1
+          fi
           grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config \
             || { echo "ERROR: OpenClash 未选中，请检查依赖"; ./scripts/diffconfig.sh | grep -i clash || true; exit 1; }
           echo "===== 实际生效配置（非默认值）====="
