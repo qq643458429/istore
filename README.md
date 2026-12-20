@@ -15,7 +15,7 @@
 ## 已核实的关键信息
 
 - 设备：PandoraBox **PBR-M1**，MT7621A 双核 880MHz，MT7603E(2.4G) + MT7612E(5G)，USB3.0 + eSATA。
-- iStoreOS 源码 `istoreos-24.10` 分支中已有设备定义 `d-team_pbr-m1`，`IMAGE_SIZE := 32448k`，按 **32MB SPI Flash** 布局；你也确认板子是 32MB。
+- iStoreOS 源码 `istoreos-24.10` 分支中已有设备定义 `d-team_pbr-m1`，`IMAGE_SIZE := 32448k`，按 **32MB SPI Flash** 布局；刷机前请确认你的板子确为 32MB（见下方刷机注意事项）。
 - 该分支的 feeds 已包含 iStore 软件中心（`github.com/linkease/istore`）和 argon 等第三方源；只需再添加 `vernesong/OpenClash` 源。
 - OpenClash 当前版本 0.48.002，`PKGARCH:=all`，依赖 `dnsmasq-full / bash / curl / ca-bundle / ip-full / ruby / ruby-yaml / kmod-tun / unzip`，配置里已全部显式声明。
 - OpenClash 本体**不含代理内核**；刷机后需在插件内「版本更新」下载 mihomo 内核，并自备订阅配置。
@@ -64,7 +64,7 @@ INSTALL_DEPS=1 ./build.sh
 2. `CONFIG_PACKAGE_luci-i18n-base-zh-cn=y`（中文语言包）
 3. 最后才考虑整个 OpenClash 段（那就违背本次需求了）
 
-注意：设备自带的 `kmod-mt7603 / kmod-mt76x2 / kmod-ata-ahci / kmod-sdhci-mt7620 / kmod-usb3` 来自设备的 `DEVICE_PACKAGES`，不要动，否则 Wi-Fi / USB3 / eSATA / TF 卡会失效。
+注意：设备自带的 `kmod-ata-ahci / kmod-mt7603 / kmod-mt76x2 / kmod-mmc-mtk / kmod-usb3 / kmod-usb-ledtrig-usbport`（并移除 `uboot-envtools`）来自设备的 `DEVICE_PACKAGES`，不要动，否则 Wi-Fi / USB3 / eSATA / TF 卡会失效。以实际 `profiles.json` 为准。
 
 ## 合规说明
 
